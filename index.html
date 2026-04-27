@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘의 감정 기록장</title>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 40px rgba(139, 92, 246, 0.1);
+    }
+    .loader {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #a855f7;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    
+    .step-animation {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="max-w-md w-full glass-card rounded-[2.5rem] p-8 md:p-10 space-y-8">
+    <!-- 상단 헤더 -->
+    <div class="text-center">
+      <div class="inline-flex items-center justify-center w-20 h-20 bg-purple-100 rounded-full mb-4 shadow-inner">
+        <span class="text-4xl">💜</span>
+      </div>
+      <h1 class="text-2xl font-bold text-purple-900 tracking-tight">오늘의 감정 기록장</h1>
+      <p class="text-sm text-purple-500 font-medium mt-1">작은 마음의 소리도 소중히 들을게요.</p>
+    </div>
+
+    <!-- 내용 영역 -->
+    <div id="content-container">
+      
+      <!-- 1단계: 이름과 키워드 입력 -->
+      <div id="step-1" class="step-animation space-y-6">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-purple-800 mb-2 ml-1">학생 이름</label>
+            <input type="text" id="student-name" placeholder="이름을 입력하세요" 
+                   class="w-full px-4 py-3 rounded-2xl border border-purple-100 focus:ring-2 focus:ring-purple-400 outline-none transition-all bg-white">
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-purple-800 mb-2 ml-1">오늘의 감정 키워드</label>
+            <input type="text" id="emotion-keywords" placeholder="예: 피곤함, 신남, 조금 불안" 
+                   class="w-full px-4 py-3 rounded-2xl border border-purple-100 focus:ring-2 focus:ring-purple-400 outline-none transition-all bg-white">
+            <p class="text-[11px] text-purple-400 mt-2 px-1 leading-relaxed">떠오르는 감정을 자유롭게 단어로 적어주세요.</p>
+          </div>
+        </div>
+        <button onclick="goToStep2()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg active:scale-[0.98]">
+          다음 단계로 이동하기
+        </button>
+      </div>
+
+      <!-- 2단계: 구체적인 이유 묻기 -->
+      <div id="step-2" class="hidden step-animation">
+        <div class="bg-purple-50 p-6 rounded-[2rem] border border-purple-100 space-y-5">
+          <p class="text-purple-900 font-bold text-center text-lg leading-snug">
+            "<span id="display-name" class="text-pink-500 font-extrabold"></span>님,<br>오늘 그렇게 느낀 이유가 있나요?"
+          </p>
+          <textarea id="emotion-reason" rows="4" placeholder="당시 상황이나 솔직한 마음을 적어주세요..." 
+                    class="w-full px-4 py-4 rounded-2xl border-none focus:ring-2 focus:ring-pink-400 outline-none transition bg-white shadow-inner resize-none"></textarea>
+          <div class="flex gap-3">
+            <button onclick="goToStep1()" class="flex-1 bg-white text-purple-500 font-bold py-4 rounded-2xl border border-purple-100 hover:bg-purple-50 transition">이전</button>
+            <button onclick="submitEmotion()" class="flex-[2] bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 rounded-2xl transition-all shadow-lg">감정 기록하기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3단계: 로딩 및 피드백 결과 -->
+      <div id="step-result" class="hidden text-center">
+        <!-- AI 답변 대기 중 -->
+        <div id="loading-spinner" class="flex flex-col items-center py-12 space-y-4">
+          <div class="loader"></div>
+          <p class="text-purple-600 font-medium animate-pulse">선생님이 답변을 준비하고 있어요...</p>
+        </div>
+        
+        <!-- 최종 피드백 표시 -->
+        <div id="feedback-display" class="hidden space-y-6 text-left">
+          <div class="bg-white border-2 border-purple-100 p-8 rounded-[2.5rem] relative shadow-sm">
+            <div class="absolute -top-4 left-6 bg-purple-600 text-white text-[10px] uppercase tracking-widest px-4 py-1.5 rounded-full font-black shadow-md">
+              Teacher's Feedback
+            </div>
+            <p id="feedback-text" class="text-purple-950 text-lg leading-relaxed font-medium pt-2"></p>
+          </div>
+          <button onclick="resetApp()" class="w-full bg-purple-50 text-purple-700 font-bold py-4 rounded-2xl hover:bg-purple-100 transition-colors">
+            새로운 마음 기록하기
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // 1단계에서 2단계로 이동 (이름, 키워드 유효성 검사)
+    function goToStep2() {
+      const name = document.getElementById('student-name').value.trim();
+      const emotions = document.getElementById('emotion-keywords').value.trim();
+
+      if (!name || !emotions) {
+        alert("이름과 감정 키워드를 모두 입력해 주세요! 😊");
+        return;
+      }
+
+      document.getElementById('display-name').innerText = name;
+      document.getElementById('step-1').classList.add('hidden');
+      document.getElementById('step-2').classList.remove('hidden');
+    }
+
+    // 2단계에서 1단계로 되돌아가기
+    function goToStep1() {
+      document.getElementById('step-2').classList.add('hidden');
+      document.getElementById('step-1').classList.remove('hidden');
+    }
+
+    // 최종 데이터 제출 및 GAS 서버 함수 호출
+    function submitEmotion() {
+      const name = document.getElementById('student-name').value.trim();
+      const emotions = document.getElementById('emotion-keywords').value.trim();
+      const reason = document.getElementById('emotion-reason').value.trim();
+
+      if (!reason) {
+        alert("이유를 조금만 더 자세히 적어줄 수 있을까요?");
+        return;
+      }
+
+      // 화면 상태 전환 (로딩 표시)
+      document.getElementById('step-2').classList.add('hidden');
+      document.getElementById('step-result').classList.remove('hidden');
+      document.getElementById('loading-spinner').classList.remove('hidden');
+      document.getElementById('feedback-display').classList.add('hidden');
+
+      // Google Apps Script의 submitEmotionData 함수 실행
+      google.script.run
+        .withSuccessHandler((feedback) => {
+          document.getElementById('loading-spinner').classList.add('hidden');
+          document.getElementById('feedback-display').classList.remove('hidden');
+          document.getElementById('feedback-text').innerText = feedback;
+        })
+        .withFailureHandler((err) => {
+          // 에러 발생 시 알림 및 2단계로 복귀
+          alert("오류가 발생했습니다: " + err.message + "\n다시 시도해 주세요.");
+          goToStep2();
+        })
+        .submitEmotionData({ name, emotions, reason });
+    }
+
+    // 앱 초기화 (다시 기록하기)
+    function resetApp() {
+      document.getElementById('student-name').value = '';
+      document.getElementById('emotion-keywords').value = '';
+      document.getElementById('emotion-reason').value = '';
+      document.getElementById('step-result').classList.add('hidden');
+      document.getElementById('step-1').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
